@@ -117,6 +117,7 @@ class TestCreateApp:
         ) as client:
             resp = await client.get("/premium/secret.txt")
             assert resp.status_code == 402
+            assert "payment-required" in resp.headers
 
     async def test_non_paywalled_route_serves_normally(self, tmp_path: Path):
         from x402d.server import create_app

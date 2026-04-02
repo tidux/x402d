@@ -28,6 +28,8 @@ def _build_x402_server(config: Config) -> x402ResourceServer:
     else:
         server.register(network, ExactSvmServerScheme())
 
+    # Initialization (fetching /supported from facilitator) is handled lazily
+    # by PaymentMiddlewareASGI on the first protected request.
     return server
 
 
