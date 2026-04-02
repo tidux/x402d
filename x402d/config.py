@@ -112,6 +112,7 @@ def load_config(path: Path) -> Config:
 
     routes = []
     for r in x402_raw.get("routes", []):
+        parse_price(r["price"])
         routes.append(
             RouteConfig(
                 path=r["path"],
@@ -119,6 +120,9 @@ def load_config(path: Path) -> Config:
                 pay_to=r.get("pay_to"),
             )
         )
+
+    if "pay_to" not in x402_raw:
+        raise ValueError("x402.pay_to is required")
 
     x402 = X402Config(
         pay_to=x402_raw["pay_to"],

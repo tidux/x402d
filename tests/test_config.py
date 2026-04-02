@@ -165,6 +165,62 @@ class TestLoadConfig:
         with pytest.raises(ValueError, match="At least one .* must be enabled"):
             load_config(cfg_path)
 
+    def test_missing_pay_to_raises(self, tmp_path: Path):
+        from x402d.config import load_config
+
+        cfg_path = write_toml(
+            tmp_path,
+            f"""\
+            [server]
+            document_root = "{tmp_path / 'public'}"
+
+            [server.ipv4]
+            enabled = true
+            host = "0.0.0.0"
+            port = 8402
+
+            [server.ipv6]
+            enabled = false
+            host = "::"
+            port = 8402
+
+            [x402]
+            network = "eip155:84532"
+            """,
+        )
+        with pytest.raises(ValueError, match="x402.pay_to is required"):
+            load_config(cfg_path)
+
+    def test_invalid_route_price_raises(self, tmp_path: Path):
+        from x402d.config import load_config
+
+        cfg_path = write_toml(
+            tmp_path,
+            f"""\
+            [server]
+            document_root = "{tmp_path / 'public'}"
+
+            [server.ipv4]
+            enabled = true
+            host = "0.0.0.0"
+            port = 8402
+
+            [server.ipv6]
+            enabled = false
+            host = "::"
+            port = 8402
+
+            [x402]
+            pay_to = "Addr"
+
+            [[x402.routes]]
+            path = "/premium/*"
+            price = "free"
+            """,
+        )
+        with pytest.raises(ValueError, match="Invalid price"):
+            load_config(cfg_path)
+
 
 class TestParsePrice:
     def test_dollar_string(self):
