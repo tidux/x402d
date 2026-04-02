@@ -1,0 +1,25 @@
+[project]
+name = "x402d"
+version = "0.1.0"
+description = "Async static file server with x402 paywall support"
+requires-python = ">=3.11"
+dependencies = [
+    "starlette",
+    "uvicorn[standard]",
+    "fastapi",
+    "x402[evm,svm]",
+]
+
+[project.scripts]
+x402d = "x402d.__main__:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "pytest-asyncio",
+    "httpx",
+]
