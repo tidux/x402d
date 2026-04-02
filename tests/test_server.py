@@ -142,3 +142,44 @@ class TestCreateApp:
             resp = await client.get("/free.txt")
             assert resp.status_code == 200
             assert resp.text == "free content"
+
+
+@pytest.mark.asyncio
+async def test_full_config_to_app(tmp_path: Path):
+    """Integration test: load TOML config, create app, serve a static file."""
+    from x402d.config import load_config
+    from x402d.server import create_app
+
+    doc_root = tmp_path / "public"
+    doc_root.mkdir()
+    (doc_root / "index.html").write_text("<h1>Welcome</h1>")
+
+    config_content = f"""\
+[server]
+document_root = "{doc_root}"
+
+[server.ipv4]
+enabled = true
+host = "127.0.0.1"
+port = 9999
+
+[server.ipv6]
+enabled = false
+host = "::"
+port = 9999
+
+[x402]
+pay_to = "TestAddr"
+"""
+    cfg_path = tmp_path / "x402d.toml"
+    cfg_path.write_text(config_content)
+
+    config = load_config(cfg_path)
+    app = create_app(config)
+
+    async with AsyncClient(
+        transport=ASGITransport(app=app), base_url="http://test"
+    ) as client:
+        resp = await client.get("/index.html")
+        assert resp.status_code == 200
+        assert "<h1>Welcome</h1>" in resp.text
